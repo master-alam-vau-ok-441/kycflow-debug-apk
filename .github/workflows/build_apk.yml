@@ -13,6 +13,10 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
 
+    env:
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      ANDROID_HOME: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,8 +32,14 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager"
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Scaffold Capacitor Android app around www/
         run: |
@@ -66,18 +76,13 @@ jobs:
 
       - name: Ensure camera permission in AndroidManifest.xml
         run: |
-          MANIFEST="/tmp/app/android/app/src/main/AndroidManifest.xml"
           python3 - <<'PY'
           from pathlib import Path
           p = Path("/tmp/app/android/app/src/main/AndroidManifest.xml")
           text = p.read_text(encoding="utf-8")
           perm = '<uses-permission android:name="android.permission.CAMERA" />'
           if perm not in text:
-              text = text.replace(
-                  "<application",
-                  f"{perm}\n    <application",
-                  1,
-              )
+              text = text.replace("<application", f"{perm}\n    <application", 1)
               p.write_text(text, encoding="utf-8")
           PY
 
