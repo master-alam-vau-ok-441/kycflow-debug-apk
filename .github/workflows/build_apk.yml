@@ -1,19 +1,20 @@
-name: Build Android APK
+name: Build Debug APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
 
-env:
-  ANDROID_HOME: /usr/local/lib/android/sdk
-  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+permissions:
+  contents: read
 
 jobs:
-  build:
+  build-apk:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -25,31 +26,69 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "21"
+          java-version: "17"
 
-      - name: Accept Android SDK Licenses
-        run: |
-          set -e
-          mkdir -p "$ANDROID_HOME/licenses"
-          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Install & Sync Capacitor
+      - name: Scaffold Capacitor Android app around www/
         run: |
+          mkdir -p /tmp/app
+          cp -r www /tmp/app/www
+          cd /tmp/app
+
+          cat > package.json <<'EOF'
+          {
+            "name": "studio-webview-app",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/core": "^6.0.0",
+              "@capacitor/android": "^6.0.0"
+            }
+          }
+          EOF
+
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.example.studiowebview",
+            "appName": "StudioApp",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
+
           npm install
-          if [ ! -d "android" ]; then
-            npx cap add android
-          else
-            npx cap sync android
-          fi
+          npx cap add android
+          npx cap sync android
+
+      - name: Ensure camera permission in AndroidManifest.xml
+        run: |
+          MANIFEST="/tmp/app/android/app/src/main/AndroidManifest.xml"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("/tmp/app/android/app/src/main/AndroidManifest.xml")
+          text = p.read_text(encoding="utf-8")
+          perm = '<uses-permission android:name="android.permission.CAMERA" />'
+          if perm not in text:
+              text = text.replace(
+                  "<application",
+                  f"{perm}\n    <application",
+                  1,
+              )
+              p.write_text(text, encoding="utf-8")
+          PY
 
       - name: Build Debug APK
         run: |
-          cd android
+          cd /tmp/app/android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug
 
-      - name: Upload APK Artifact
+      - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kycflow-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: app-debug-apk
+          path: /tmp/app/android/app/build/outputs/apk/debug/app-debug.apk
