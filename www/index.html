@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0912" />
+  <link rel="manifest" href="manifest.json" />
+  <title>KYC Flow Studio — Full Edition</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #0b0912;
+      --panel: #151222;
+      --panel-2: #1d1930;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #ffffff;
+      --muted: #94a3b8;
+      --green: #34d399;
+      --purple: #a78bfa;
+      --amber: #f59e0b;
+      --sky: #38bdf8;
+      --pink: #ec4899;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px 8px;
+      z-index: 10;
+    }
+
+    .brand-mini {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-pill {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .top-actions button {
+      background: none;
+      border: none;
+      font-size: 19px;
+      cursor: pointer;
+    }
+
+    .icon-gift { color: var(--amber); }
+    .icon-bell { color: #cbd5e1; }
+    .icon-gear { color: var(--sky); }
+
+    .main-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 16px;
+      position: relative;
+      gap: 14px;
+    }
+
+    .glow-circle {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.16), transparent 55%),
+                  radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.16), transparent 55%),
+                  radial-gradient(circle at 20% 80%, rgba(245, 158, 11, 0.16), transparent 55%),
+                  radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.16), transparent 55%);
+      filter: blur(4px);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+      max-width: 380px;
+      z-index: 2;
+    }
+
+    .card {
+      background: rgba(18, 16, 28, 0.78);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      padding: 22px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      border: 1px solid var(--border);
+    }
+
+    .card:active { transform: scale(0.96); }
+    .card i { font-size: 22px; }
+    .card span { font-size: 11.5px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
+
+    .card-cam { border-color: rgba(16, 185, 129, 0.38); color: var(--green); }
+    .card-ai { border-color: rgba(167, 139, 250, 0.38); color: var(--purple); }
+    .card-obs { border-color: rgba(245, 158, 11, 0.38); color: var(--amber); }
+    .card-doc { border-color: rgba(56, 189, 248, 0.38); color: var(--sky); }
+
+    .extra-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 380px;
+      z-index: 2;
+    }
+
+    .mini-tile {
+      background: rgba(21, 18, 34, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      color: #e2e8f0;
+      font-size: 10.5px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .mini-tile:active { transform: scale(0.95); }
+
+    .bottom-section {
+      padding: 12px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      z-index: 10;
+    }
+
+    .bottom-buttons { display: flex; gap: 20px; align-items: center; }
+
+    .circle-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(30, 25, 48, 0.9);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    .btn-send { color: var(--sky); }
+    .btn-screen { color: var(--green); }
+    .btn-cart { color: var(--pink); }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .drawer {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 10, 0.86);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .drawer.open { display: flex; }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border: 1px solid var(--border);
+      padding: 18px;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-head h3 { font-size: 16px; }
+    .close-btn {
+      background: var(--panel-2);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #06050a;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      touch-action: none;
+    }
+
+    .stage-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    .stage-wrap canvas:active { cursor: grabbing; }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .control-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11.5px;
+    }
+
+    .control-box label {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .control-box input[type="range"] { width: 100%; }
+    .control-box input[type="text"],
+    .control-box input[type="date"],
+    .control-box textarea,
+    .control-box select {
+      width: 100%;
+      background: #0d0a16;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      background: var(--panel-2);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn.primary { background: rgba(16, 185, 129, 0.2); border-color: var(--green); color: var(--green); }
+    .btn.purple { background: rgba(167, 139, 250, 0.2); border-color: var(--purple); color: var(--purple); }
+    .btn.amber { background: rgba(245, 158, 11, 0.2); border-color: var(--amber); color: var(--amber); }
+    .btn.sky { background: rgba(56, 189, 248, 0.2); border-color: var(--sky); color: var(--sky); }
+
+    .log-box {
+      background: #08060e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      max-height: 130px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .doc-card {
+      background: linear-gradient(135deg, #1b1730 0%, #101726 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .doc-card img {
+      width: 110px;
+      height: 110px;
+      border-radius: 8px;
+      background: #fff;
+      padding: 5px;
+      flex-shrink: 0;
+    }
+
+    .doc-meta {
+      font-size: 12px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      word-break: break-word;
+    }
+
+    .doc-meta .doc-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--sky);
+      margin-bottom: 4px;
+    }
+
+    .chip-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip.active { border-color: var(--purple); color: var(--purple); background: rgba(167, 139, 250, 0.18); }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printDocArea, #printDocArea * { visibility: visible; }
+      #printDocArea { position: fixed; left: 0; top: 0; width: 100%; background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="brand-mini">
+      <span class="status-dot"></span>
+      <span>KYC FLOW</span>
+      <span class="badge-pill">FULL SUITE</span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-gift" onclick="openModule('rewards')" title="Rewards"><i class="fa-solid fa-gift"></i></button>
+      <button class="icon-bell" onclick="openModule('alerts')" title="Notifications"><i class="fa-solid fa-bell"></i></button>
+      <button class="icon-gear" onclick="openModule('export')" title="JSON Config"><i class="fa-solid fa-gear"></i></button>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <div class="glow-circle"></div>
+
+    <div class="card-grid">
+      <div class="card card-cam" onclick="openModule('camera')">
+        <i class="fa-solid fa-video"></i>
+        <span>Virtual Camera</span>
+      </div>
+      <div class="card card-ai" onclick="openModule('deepfake')">
+        <i class="fa-regular fa-face-smile-beam"></i>
+        <span>Deepfake AI</span>
+      </div>
+      <div class="card card-obs" onclick="openModule('obs')">
+        <i class="fa-solid fa-tower-broadcast"></i>
+        <span>OBS Connect</span>
+      </div>
+      <div class="card card-doc" onclick="openModule('doc')">
+        <i class="fa-solid fa-file-lines"></i>
+        <span>Create Doc</span>
+      </div>
+    </div>
+
+    <div class="extra-strip">
+      <button class="mini-tile" onclick="openModule('presets')"><i class="fa-solid fa-layer-group"></i>Presets</button>
+      <button class="mini-tile" onclick="openModule('diag')"><i class="fa-solid fa-stethoscope"></i>Cam Test</button>
+      <button class="mini-tile" onclick="openModule('export')"><i class="fa-solid fa-file-export"></i>JSON</button>
+      <button class="mini-tile" onclick="openModule('help')"><i class="fa-solid fa-circle-info"></i>Guide</button>
+    </div>
+  </div>
+
+  <div class="bottom-section">
+    <div class="bottom-buttons">
+      <button class="circle-btn btn-send" onclick="shareApp()"><i class="fa-solid fa-paper-plane"></i></button>
+      <button class="circle-btn btn-screen" onclick="openModule('camera')"><i class="fa-solid fa-display"></i></button>
+      <button class="circle-btn btn-cart" onclick="openModule('rewards')"><i class="fa-solid fa-cart-shopping"></i></button>
+    </div>
+    <div class="footer-brand">
+      <span class="status-dot"></span>
+      <span>Powered by @kycflow</span>
+    </div>
+  </div>
+
+  <input type="file" id="bgFileInput" accept="image/*,video/*" hidden />
+  <input type="file" id="fgFileInput" accept="image/*" hidden />
+  <input type="file" id="jsonFileInput" accept="application/json" hidden />
+
+  <div class="drawer" id="drawer" onclick="closeDrawer()">
+    <div class="drawer-panel" onclick="event.stopPropagation()">
+      <div class="drawer-head">
+        <h3 id="drawerTitle">Module</h3>
+        <button class="close-btn" onclick="closeDrawer()">বন্ধ করুন</button>
+      </div>
+      <div id="drawerBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      bgImage: null,
+      bgVideo: null,
+      fgImage: null,
+      camStream: null,
+      camActive: false,
+      zoom: 1,
+      fgX: 0,
+      fgY: 0,
+      opacity: 1,
+      mirror: true,
+      aspect: '16/9',
+      headPose: 'straight',
+      smile: 35,
+      obsUrl: localStorage.getItem('obsUrl') || 'ws://127.0.0.1:4455',
+      obsKey: localStorage.getItem('obsKey') || '',
+      docTitle: 'DEMO PASS CARD',
+      docName: 'Sample User',
+      docId: 'DOC-2026-001',
+      docDate: '2026-12-31',
+      docNote: 'Local preview QR & document card',
+      logs: ['System ready. Drag foreground photo on canvas to position.']
+    };
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 1280;
+    canvas.height = 720;
+    const ctx = canvas.getContext('2d');
+
+    let dragging = false;
+    let dragStart = { x: 0, y: 0 };
+
+    function logMsg(msg) {
+      const ts = new Date().toLocaleTimeString();
+      state.logs.unshift(`[${ts}] ${msg}`);
+      state.logs = state.logs.slice(0, 30);
+      const logEl = document.getElementById('liveLog');
+      if (logEl) logEl.textContent = state.logs.join('\n');
+    }
+
+    function getExportObj() {
+      return {
+        zoom: state.zoom,
+        fgX: state.fgX,
+        fgY: state.fgY,
+        opacity: state.opacity,
+        mirror: state.mirror,
+        aspect: state.aspect,
+        headPose: state.headPose,
+        smile: state.smile,
+        obsUrl: state.obsUrl,
+        obsKey: state.obsKey,
+        docTitle: state.docTitle,
+        docName: state.docName,
+        docId: state.docId,
+        docDate: state.docDate,
+        docNote: state.docNote
+      };
+    }
+
+    function applyConfigObj(cfg) {
+      if (typeof cfg.zoom === 'number') state.zoom = cfg.zoom;
+      if (typeof cfg.fgX === 'number') state.fgX = cfg.fgX;
+      if (typeof cfg.fgY === 'number') state.fgY = cfg.fgY;
+      if (typeof cfg.opacity === 'number') state.opacity = cfg.opacity;
+      if (typeof cfg.mirror === 'boolean') state.mirror = cfg.mirror;
+      if (cfg.aspect) state.aspect = cfg.aspect;
+      if (cfg.headPose) state.headPose = cfg.headPose;
+      if (typeof cfg.smile === 'number') state.smile = cfg.smile;
+      if (cfg.obsUrl) state.obsUrl = cfg.obsUrl;
+      if (typeof cfg.obsKey === 'string') state.obsKey = cfg.obsKey;
+      if (cfg.docTitle) state.docTitle = cfg.docTitle;
+      if (cfg.docName) state.docName = cfg.docName;
+      if (cfg.docId) state.docId = cfg.docId;
+      if (cfg.docDate) state.docDate = cfg.docDate;
+      if (typeof cfg.docNote === 'string') state.docNote = cfg.docNote;
+      localStorage.setItem('obsUrl', state.obsUrl);
+      localStorage.setItem('obsKey', state.obsKey);
+      logMsg('JSON config imported & applied.');
+    }
+
+    function openModule(name) {
+      const drawer = document.getElementById('drawer');
+      const title = document.getElementById('drawerTitle');
+      const body = document.getElementById('drawerBody');
+      drawer.classList.add('open');
+
+      if (name === 'camera') {
+        title.textContent = 'Virtual Camera & Background Studio';
+        body.innerHTML = `
+          <div class="stage-wrap" id="stageWrap" style="aspect-ratio:${state.aspect}"></div>
+          <div class="btn-row">
+            <button class="btn primary" onclick="toggleWebcam()"><i class="fa-solid fa-camera"></i>${state.camActive ? 'Stop Cam' : 'Start Cam'}</button>
+            <button class="btn amber" onclick="document.getElementById('bgFileInput').click()"><i class="fa-solid fa-image"></i>BG Pic/Video</button>
+            <button class="btn purple" onclick="document.getElementById('fgFileInput').click()"><i class="fa-solid fa-user"></i>Overlay Pic</button>
+            <button class="btn" onclick="resetOverlay()"><i class="fa-solid fa-rotate-left"></i>Reset</button>
+            <button class="btn" onclick="downloadSnapshot()"><i class="fa-solid fa-download"></i>Snap</button>
+          </div>
+          <div class="controls-grid">
+            <div class="control-box">
+              <label>Zoom: <span id="zoomVal">${state.zoom.toFixed(2)}x</span></label>
+              <input type="range" min="0.4" max="2.5" step="0.05" value="${state.zoom}" oninput="updateZoom(this.value)">
+            </div>
+            <div class="control-box">
+              <label>Overlay Opacity: <span id="opVal">${Math.round(state.opacity * 100)}%</span></label>
+              <input type="range" min="0.1" max="1" step="0.05" value="${state.opacity}" oninput="updateOpacity(this.value)">
+            </div>
+            <div class="control-box">
+              <label>Aspect Ratio</label>
+              <select onchange="changeAspect(this.value)">
+                <option value="16/9" ${state.aspect === '16/9' ? 'selected' : ''}>16:9 Landscape</option>
+                <option value="9/16" ${state.aspect === '9/16' ? 'selected' : ''}>9:16 Portrait</option>
+                <option value="4/3" ${state.aspect === '4/3' ? 'selected' : ''}>4:3 Classic</option>
+                <option value="1/1" ${state.aspect === '1/1' ? 'selected' : ''}>1:1 Square</option>
+              </select>
+            </div>
+            <div class="control-box">
+              <label>Mirror Feed</label>
+              <button class="btn" style="width:100%;justify-content:center" onclick="toggleMirror()">${state.mirror ? 'ON (Mirrored)' : 'OFF (Normal)'}</button>
+            </div>
+          </div>
+          <div class="log-box" id="liveLog">${state.logs.join('\n')}</div>
+        `;
+        mountCanvas();
+      } else if (name === 'deepfake') {
+        title.textContent = 'Deepfake AI — Pose & Smile Controls';
+        body.innerHTML = `
+          <div class="stage-wrap" id="stageWrap" style="aspect-ratio:${state.aspect}"></div>
+          <div class="btn-row">
+            <button class="btn purple" onclick="document.getElementById('fgFileInput').click()"><i class="fa-solid fa-upload"></i>Face Image</button>
+            <button class="btn amber" onclick="document.getElementById('bgFileInput').click()"><i class="fa-solid fa-panorama"></i>Background</button>
+          </div>
+          <div class="control-box" style="margin-bottom:10px">
+            <label>Head Turn Direction</label>
+            <div class="chip-group">
+              ${['left', 'right', 'up', 'straight'].map(p => `
+                <button class="btn chip ${state.headPose === p ? 'active' : ''}" onclick="setPose('${p}')">${p.toUpperCase()}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="control-box" style="margin-bottom:10px">
+            <label>Smooth Smile: <span id="smileVal">${state.smile}%</span></label>
+            <input type="range" min="0" max="100" value="${state.smile}" oninput="setSmile(this.value)">
+          </div>
+          <div class="log-box" id="liveLog">${state.logs.join('\n')}</div>
+        `;
+        mountCanvas();
+      } else if (name === 'obs') {
+        title.textContent = 'OBS Connect & Stream Config';
+        body.innerHTML = `
+          <div class="controls-grid">
+            <div class="control-box" style="grid-column:span 2">
+              <label>WebSocket / Server URL</label>
+              <input id="obsUrlInput" type="text" value="${state.obsUrl}">
+            </div>
+            <div class="control-box" style="grid-column:span 2">
+              <label>Stream / Auth Key</label>
+              <input id="obsKeyInput" type="text" value="${state.obsKey}" placeholder="Optional">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn amber" onclick="saveObs()"><i class="fa-solid fa-floppy-disk"></i>Save Config</button>
+            <button class="btn primary" onclick="testObs()"><i class="fa-solid fa-plug"></i>Test Ping</button>
+          </div>
+          <div class="log-box" id="liveLog">${state.logs.join('\n')}</div>
+        `;
+      } else if (name === 'doc') {
+        title.textContent = 'Create Doc & Custom QR Card';
+        const qrPayload = `${state.docTitle}|${state.docName}|${state.docId}|${state.docDate}|${state.docNote}`;
+        body.innerHTML = `
+          <div id="printDocArea" class="doc-card">
+            <img id="qrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrPayload)}" alt="QR Code">
+            <div class="doc-meta">
+              <div class="doc-title" id="pvTitle">${state.docTitle}</div>
+              <div><b>Name:</b> <span id="pvName">${state.docName}</span></div>
+              <div><b>ID:</b> <span id="pvId">${state.docId}</span></div>
+              <div><b>Date:</b> <span id="pvDate">${state.docDate}</span></div>
+              <div style="color:#94a3b8;margin-top:4px" id="pvNote">${state.docNote}</div>
+            </div>
+          </div>
+          <div class="controls-grid">
+            <div class="control-box">
+              <label>Document Title</label>
+              <input id="docTitleInput" type="text" value="${state.docTitle}" oninput="updateDoc()">
+            </div>
+            <div class="control-box">
+              <label>Full Name</label>
+              <input id="docNameInput" type="text" value="${state.docName}" oninput="updateDoc()">
+            </div>
+            <div class="control-box">
+              <label>Reference ID</label>
+              <input id="docIdInput" type="text" value="${state.docId}" oninput="updateDoc()">
+            </div>
+            <div class="control-box">
+              <label>Issue Date</label>
+              <input id="docDateInput" type="date" value="${state.docDate}" oninput="updateDoc()">
+            </div>
+            <div class="control-box" style="grid-column:span 2">
+              <label>Notes / Extra Info</label>
+              <textarea id="docNoteInput" rows="2" oninput="updateDoc()">${state.docNote}</textarea>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn sky" onclick="updateDoc()"><i class="fa-solid fa-qrcode"></i>Refresh QR</button>
+            <button class="btn primary" onclick="window.print()"><i class="fa-solid fa-print"></i>Print / Save PDF</button>
+          </div>
+        `;
+      } else if (name === 'presets') {
+        title.textContent = 'Quick Presets';
+        body.innerHTML = `
+          <div class="btn-row">
+            <button class="btn primary" onclick="applyPreset('studio')">Dark Studio BG</button>
+            <button class="btn purple" onclick="applyPreset('portrait')">9:16 Mobile Cam</button>
+            <button class="btn amber" onclick="applyPreset('center')">Center Overlay</button>
+          </div>
+          <p style="font-size:12.5px;color:#94a3b8;line-height:1.6">
+            প্রিসেট সিলেক্ট করলে ক্যানভাসের রেশিও ও লেয়ার পজিশন স্বয়ংক্রিয়ভাবে অ্যাডজাস্ট হবে।
+          </p>
+        `;
+      } else if (name === 'diag') {
+        title.textContent = 'Camera & Browser Diagnostics';
+        body.innerHTML = `
+          <div class="btn-row">
+            <button class="btn primary" onclick="runDiag()">Run Check</button>
+          </div>
+          <div class="log-box" id="liveLog">${state.logs.join('\n')}</div>
+        `;
+      } else if (name === 'export') {
+        title.textContent = 'JSON Config — Export / Import';
+        const cfgText = JSON.stringify(getExportObj(), null, 2);
+        body.innerHTML = `
+          <div class="btn-row">
+            <button class="btn primary" onclick="downloadJson()"><i class="fa-solid fa-download"></i>Download JSON</button>
+            <button class="btn sky" onclick="copyJson()"><i class="fa-solid fa-copy"></i>Copy JSON</button>
+            <button class="btn amber" onclick="document.getElementById('jsonFileInput').click()"><i class="fa-solid fa-upload"></i>Import File</button>
+            <button class="btn purple" onclick="importJsonText()"><i class="fa-solid fa-check"></i>Apply Pasted</button>
+          </div>
+          <div class="control-box" style="margin-bottom:10px">
+            <label>Config JSON (এখানে পেস্ট করে Apply Pasted চাপতে পারবেন)</label>
+            <textarea id="jsonArea" rows="10" style="font-family:monospace;font-size:11px">${cfgText}</textarea>
+          </div>
+          <div class="log-box" id="liveLog">${state.logs.join('\n')}</div>
+        `;
+      } else {
+        title.textContent = name.toUpperCase();
+        body.innerHTML = `
+          <p style="font-size:13px;color:#cbd5e1;line-height:1.6">
+            এই মোবাইল ওয়েব ইন্টারফেসটি GitHub/Vercel-এ হোস্ট করে Android Chrome-এ <b>Add to Home screen</b> দিলে অ্যাপের মতো কাজ করে।
+          </p>
+        `;
+      }
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer').classList.remove('open');
+    }
+
+    function mountCanvas() {
+      const wrap = document.getElementById('stageWrap');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      wrap.appendChild(canvas);
+
+      canvas.onpointerdown = (e) => {
+        dragging = true;
+        dragStart = { x: e.clientX - state.fgX, y: e.clientY - state.fgY };
+      };
+      window.onpointermove = (e) => {
+        if (!dragging) return;
+        state.fgX = e.clientX - dragStart.x;
+        state.fgY = e.clientY - dragStart.y;
+      };
+      window.onpointerup = () => { dragging = false; };
+    }
+
+    async function toggleWebcam() {
+      if (state.camActive && state.camStream) {
+        state.camStream.getTracks().forEach(t => t.stop());
+        state.camActive = false;
+        logMsg('Webcam stopped.');
+        openModule('camera');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        const vid = document.createElement('video');
+        vid.srcObject = stream;
+        vid.muted = true;
+        await vid.play();
+        state.camStream = stream;
+        state.bgVideo = vid;
+        state.camActive = true;
+        logMsg('Webcam started.');
+        openModule('camera');
+      } catch (err) {
+        logMsg('Camera error: ' + err.message);
+      }
+    }
+
+    document.getElementById('bgFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      if (file.type.startsWith('video/')) {
+        const vid = document.createElement('video');
+        vid.src = url;
+        vid.loop = true;
+        vid.muted = true;
+        vid.play();
+        state.bgVideo = vid;
+        state.bgImage = null;
+        logMsg('Background video loaded: ' + file.name);
+      } else {
+        const img = new Image();
+        img.onload = () => {
+          state.bgImage = img;
+          state.bgVideo = null;
+          logMsg('Background image loaded: ' + file.name);
+        };
+        img.src = url;
+      }
+    });
+
+    document.getElementById('fgFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        state.fgImage = img;
+        logMsg('Overlay image loaded: ' + file.name);
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    document.getElementById('jsonFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          applyConfigObj(JSON.parse(reader.result));
+          openModule('export');
+        } catch (err) {
+          logMsg('Invalid JSON file: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    function downloadJson() {
+      const blob = new Blob([JSON.stringify(getExportObj(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'kycflow-preset.json';
+      a.click();
+      logMsg('JSON preset downloaded.');
+    }
+
+    async function copyJson() {
+      const text = JSON.stringify(getExportObj(), null, 2);
+      try {
+        await navigator.clipboard.writeText(text);
+        logMsg('JSON copied to clipboard.');
+      } catch (e) {
+        logMsg('Clipboard copy blocked.');
+      }
+    }
+
+    function importJsonText() {
+      try {
+        const raw = document.getElementById('jsonArea').value;
+        applyConfigObj(JSON.parse(raw));
+        openModule('export');
+      } catch (e) {
+        logMsg('Invalid JSON syntax: ' + e.message);
+      }
+    }
+
+    function updateZoom(v) {
+      state.zoom = parseFloat(v);
+      const el = document.getElementById('zoomVal');
+      if (el) el.textContent = state.zoom.toFixed(2) + 'x';
+    }
+
+    function updateOpacity(v) {
+      state.opacity = parseFloat(v);
+      const el = document.getElementById('opVal');
+      if (el) el.textContent = Math.round(state.opacity * 100) + '%';
+    }
+
+    function changeAspect(val) {
+      state.aspect = val;
+      if (val === '9/16') { canvas.width = 720; canvas.height = 1280; }
+      else if (val === '1/1') { canvas.width = 1080; canvas.height = 1080; }
+      else if (val === '4/3') { canvas.width = 1024; canvas.height = 768; }
+      else { canvas.width = 1280; canvas.height = 720; }
+      logMsg('Aspect changed to ' + val);
+      openModule('camera');
+    }
+
+    function toggleMirror() {
+      state.mirror = !state.mirror;
+      logMsg('Mirror: ' + (state.mirror ? 'ON' : 'OFF'));
+      openModule('camera');
+    }
+
+    function resetOverlay() {
+      state.zoom = 1; state.fgX = 0; state.fgY = 0; state.opacity = 1;
+      logMsg('Overlay reset.');
+      openModule('camera');
+    }
+
+    function setPose(p) {
+      state.headPose = p;
+      logMsg('Head pose set to ' + p);
+      openModule('deepfake');
+    }
+
+    function setSmile(v) {
+      state.smile = parseInt(v, 10);
+      const el = document.getElementById('smileVal');
+      if (el) el.textContent = state.smile + '%';
+    }
+
+    function saveObs() {
+      state.obsUrl = document.getElementById('obsUrlInput').value.trim();
+      state.obsKey = document.getElementById('obsKeyInput').value.trim();
+      localStorage.setItem('obsUrl', state.obsUrl);
+      localStorage.setItem('obsKey', state.obsKey);
+      logMsg('OBS settings saved.');
+    }
+
+    function testObs() {
+      logMsg('Testing OBS endpoint: ' + state.obsUrl);
+      try {
+        const ws = new WebSocket(state.obsUrl);
+        const timer = setTimeout(() => { ws.close(); logMsg('OBS timeout (check if OBS WebSocket is running).'); }, 2000);
+        ws.onopen = () => { clearTimeout(timer); logMsg('OBS WebSocket connected!'); ws.close(); };
+        ws.onerror = () => { clearTimeout(timer); logMsg('OBS connection refused.'); };
+      } catch (e) {
+        logMsg('Invalid OBS URL.');
+      }
+    }
+
+    function updateDoc() {
+      state.docTitle = document.getElementById('docTitleInput').value.trim() || 'Document';
+      state.docName = document.getElementById('docNameInput').value.trim() || 'Name';
+      state.docId = document.getElementById('docIdInput').value.trim() || 'ID-000';
+      state.docDate = document.getElementById('docDateInput').value;
+      state.docNote = document.getElementById('docNoteInput').value.trim();
+
+      document.getElementById('pvTitle').textContent = state.docTitle;
+      document.getElementById('pvName').textContent = state.docName;
+      document.getElementById('pvId').textContent = state.docId;
+      document.getElementById('pvDate').textContent = state.docDate;
+      document.getElementById('pvNote').textContent = state.docNote;
+
+      const payload = `${state.docTitle}|${state.docName}|${state.docId}|${state.docDate}|${state.docNote}`;
+      document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(payload)}`;
+    }
+
+    function applyPreset(kind) {
+      if (kind === 'portrait') changeAspect('9/16');
+      else if (kind === 'center') { state.fgX = 0; state.fgY = 0; state.zoom = 1; openModule('camera'); }
+      else { state.bgImage = null; state.bgVideo = null; logMsg('Studio dark BG applied.'); }
+    }
+
+    async function runDiag() {
+      const hasMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+      logMsg(`SecureContext: ${window.isSecureContext} | getUserMedia: ${hasMedia} | UA: ${navigator.platform}`);
+    }
+
+    function downloadSnapshot() {
+      const a = document.createElement('a');
+      a.download = 'kycflow-snapshot.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      logMsg('Snapshot downloaded.');
+    }
+
+    async function shareApp() {
+      if (navigator.share) {
+        await navigator.share({ title: 'KYC Flow Studio', url: location.href });
+      } else {
+        openModule('help');
+      }
+    }
+
+    function renderLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0d0b16';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      if (state.mirror) {
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+      }
+
+      if (state.bgVideo && state.bgVideo.readyState >= 2) {
+        ctx.drawImage(state.bgVideo, 0, 0, canvas.width, canvas.height);
+      } else if (state.bgImage) {
+        ctx.drawImage(state.bgImage, 0, 0, canvas.width, canvas.height);
+      }
+      ctx.restore();
+
+      if (state.fgImage) {
+        ctx.save();
+        ctx.globalAlpha = state.opacity;
+        const w = canvas.width * 0.34 * state.zoom;
+        const h = (state.fgImage.height / state.fgImage.width) * w;
+        const cx = canvas.width / 2 + state.fgX;
+        const cy = canvas.height / 2 + state.fgY;
+
+        ctx.translate(cx, cy);
+        if (state.headPose === 'left') ctx.rotate(-0.14);
+        if (state.headPose === 'right') ctx.rotate(0.14);
+        if (state.headPose === 'up') ctx.translate(0, -18);
+
+        ctx.drawImage(state.fgImage, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    renderLoop();
+  </script>
+</body>
+</html>
