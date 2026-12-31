@@ -22,7 +22,7 @@ jobs:
           node-version: "20"
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: "temurin"
           java-version: "21"
@@ -30,15 +30,21 @@ jobs:
       - name: Accept Android SDK Licenses
         run: |
           set -e
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/cmdline-tools/16.0/bin:$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p "$ANDROID_HOME/licenses"
-          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          if command -v sdkmanager >/dev/null 2>&1; then
+            yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          else
+            echo "sdkmanager not found in PATH, continuing..."
+          fi
 
       - name: Install Capacitor & Sync Android
         run: |
           set -e
+          npm ci || npm install
           npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           if [ ! -d "android" ]; then
-            npx cap add android --web-dir=www
+            npx cap add android
           else
             npx cap sync android
           fi
