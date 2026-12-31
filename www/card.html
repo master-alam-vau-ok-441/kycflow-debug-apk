@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Front & Back Card UI Lesson</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #0f1018;
+      color: #f4f5fb;
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    .form-box, .card {
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid #353b59;
+      background: #171a29;
+    }
+    .card {
+      background: linear-gradient(135deg, #1d2742, #2b2340);
+      min-height: 185px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid #343a57;
+      background: #101320;
+      color: #fff;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    button {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #3f4669;
+      background: #232842;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.active {
+      background: #26594c;
+      border-color: #367d6b;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      opacity: 0.85;
+      margin-bottom: 12px;
+    }
+    .card-body {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .photo-slot {
+      width: 92px;
+      height: 110px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #0d0f18;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .meta p {
+      margin: 4px 0;
+      font-size: 14px;
+    }
+    /* ব্যাক পার্টের স্টাইল */
+    .stripe {
+      height: 28px;
+      background: #0b0c12;
+      margin: 0 -16px 14px;
+    }
+    .demo-barcode {
+      height: 44px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        #fff 0px, #fff 2px,
+        #000 2px, #000 5px,
+        #fff 5px, #fff 6px,
+        #000 6px, #000 8px,
+        #fff 8px, #fff 12px
+      );
+      border-radius: 4px;
+      margin: 12px 0 6px;
+    }
+    .note {
+      font-size: 12px;
+      opacity: 0.8;
+      line-height: 1.4;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="form-box">
+      <label for="nameInput">Demo Holder Name</label>
+      <input id="nameInput" value="Rafi Ahmed" />
+
+      <label for="tierInput">Demo Pass Tier</label>
+      <input id="tierInput" value="STUDENT / LAB PASS" />
+
+      <label for="codeInput">Sample Reference Code</label>
+      <input id="codeInput" value="DEMO-2026-09" />
+
+      <label for="photoInput">Profile Photo (Local Preview)</label>
+      <input id="photoInput" type="file" accept="image/*" />
+
+      <div class="btn-row">
+        <button id="frontBtn" class="active" type="button">Front Part</button>
+        <button id="backBtn" type="button">Back Part</button>
+      </div>
+    </div>
+
+    <!-- ফ্রন্ট পার্ট -->
+    <div id="frontCard" class="card">
+      <div class="card-top">
+        <span>DEMO CARD · FRONT</span>
+        <span>NOT OFFICIAL ID</span>
+      </div>
+      <div class="card-body">
+        <img id="photoPreview" class="photo-slot" alt="Preview" />
+        <div class="meta">
+          <h3 id="nameOut" style="margin:0 0 6px;">Rafi Ahmed</h3>
+          <p><strong>Tier:</strong> <span id="tierOut">STUDENT / LAB PASS</span></p>
+          <p><strong>Ref:</strong> <span id="codeOut">DEMO-2026-09</span></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ব্যাক পার্ট -->
+    <div id="backCard" class="card hidden">
+      <div class="stripe"></div>
+      <div class="card-top" style="margin-bottom:6px;">
+        <span>DEMO CARD · BACK</span>
+        <span>UI PRACTICE ONLY</span>
+      </div>
+      <div class="demo-barcode" aria-label="Demo Barcode Pattern"></div>
+      <div style="text-align:center; font-size:11px; letter-spacing:0.15em; margin-bottom:10px;" id="backCodeOut">
+        DEMO-2026-09
+      </div>
+      <p class="note" style="margin:0;">
+        Holder: <strong id="backNameOut">Rafi Ahmed</strong>. This is a sample layout for learning HTML/CSS card flipping and barcode-style graphics.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+
+    function syncText() {
+      const name = byId("nameInput").value || "Demo User";
+      const tier = byId("tierInput").value || "DEMO PASS";
+      const code = byId("codeInput").value || "DEMO-000";
+
+      byId("nameOut").textContent = name;
+      byId("tierOut").textContent = tier;
+      byId("codeOut").textContent = code;
+      byId("backNameOut").textContent = name;
+      byId("backCodeOut").textContent = code;
+    }
+
+    function showSide(side) {
+      const isFront = side === "front";
+      byId("frontCard").classList.toggle("hidden", !isFront);
+      byId("backCard").classList.toggle("hidden", isFront);
+      byId("frontBtn").classList.toggle("active", isFront);
+      byId("backBtn").classList.toggle("active", !isFront);
+    }
+
+    ["nameInput", "tierInput", "codeInput"].forEach((id) => {
+      byId(id).addEventListener("input", syncText);
+    });
+
+    byId("photoInput").addEventListener("change", (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      byId("photoPreview").src = URL.createObjectURL(file);
+    });
+
+    byId("frontBtn").onclick = () => showSide("front");
+    byId("backBtn").onclick = () => showSide("back");
+  </script>
+</body>
+</html>
